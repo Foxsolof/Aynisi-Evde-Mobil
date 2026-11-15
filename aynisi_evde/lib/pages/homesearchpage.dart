@@ -48,6 +48,7 @@ class _YemekPageState extends State<Homesearch> {
   late Future<List<Recipe>> futureTarifler;
 
 final arama = TextEditingController();
+final malzemearama = TextEditingController();
 String _aramaMetni="";
 @override
 void didUpdateWidget(covariant Homesearch oldWidget) {
@@ -60,13 +61,15 @@ void didUpdateWidget(covariant Homesearch oldWidget) {
       });
     }
   }
-
+final Set<String> _secilenMalzemeler = {};
+final List<String> _tumMalzemelerTest = ['Meybuz', 'Kıyma', 'Hamur','Domates','Sucuk','Seker']; // gecici olarak api gelene kadar test amacli ekledim
 
 
 @override
 void dispose(){
   arama.dispose();
-  
+   malzemearama.dispose(); //Malzeme listesi ici aramak icin
+
   super.dispose();
 }
   @override
@@ -77,30 +80,7 @@ void dispose(){
   }
 
   
-  String malzemeleriFormatla(List<dynamic> ingredients) {
-    String emote = "\u{1F962}";
-    String sonuc = "";
-    for (var ing in ingredients) {
-      // Örn: "10 Litre Mavi Kula"
-      sonuc += "$emote ${ing.amount} ${ing.unit} ${ing.name}\n";
-    }
-    return sonuc.isEmpty ? "Malzeme bulunamadı" : sonuc;
-  }
-
   
-  String satirla(String talimat) {
-    String yeni = "1. ";
-    int count = 1;
-    for (int i = 0; i < talimat.length; i++) {
-      yeni += talimat[i];
-      if (talimat[i] == "\n") {
-        count++;
-        yeni += "$count. ";
-      }
-    }
-    return yeni;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -125,28 +105,20 @@ void dispose(){
             return const Center(child: Text("Hiç yemek tarifi bulunamadı."));
           }
 
-          final tarifler = snapshot.data!;
-          final yemek;
-          if(arama==null || arama.text==null ||arama.text=="")
-          yemek = tarifler[0]; // Burada 0 yerine 1,2,3 felan yazarsanız ona göre gelen 
-          //Yemek değişiyor ama fotoğraf değişmiyor sonra video olacağı için çok dikkate alınmadı.!
-          else{
-            final bulunanlar= tarifler.where((t)=>t.recipeName.toUpperCase().contains(arama.text.toUpperCase())).toList();
-            if(bulunanlar.isNotEmpty)
-            yemek=bulunanlar.first;
-            else
-          yemek=tarifler[0];
-          }
-
-          return Center(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(mainAxisAlignment: MainAxisAlignment.center,children: [
+          final tariflerall = snapshot.data!; //Tüm hepsini tutan liste
+          final List<Recipe> tarifler = arama.text.trim().isEmpty //arama metni boş mu değil mi
+    ? tariflerall.where((t)=>_secilenMalzemeler.every((secilen)=>t.ingredients.any((ing)=>ing.name.toUpperCase()==secilen.toUpperCase()))).toList() 
+    : tariflerall.where((t) => t.recipeName.toUpperCase().contains(arama.text.toUpperCase())).where((t)=>_secilenMalzemeler.every((secilen)=>t.ingredients.any((ing)=>ing.name.toUpperCase()==secilen.toUpperCase()))).toList(); // aradığın metni içeriyor mu
+     //üsteki arama kısmı bossa alt kısım arama kısmında yazı varsa     
+          
+          return Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(children: [
+              
+Row(mainAxisAlignment: MainAxisAlignment.center,children: [
 
 SizedBox(width: 150,child: 
-                  TextField(controller: arama,
+                  TextField(controller: arama, //Yemek sayfasından calinmis arama bari
                   maxLines: null,
                   onSubmitted: (value) {
                     setState(() {
@@ -164,50 +136,112 @@ SizedBox(width: 150,child:
    
 
                   ],),
-                                 Text(yemek.recipeName, style: const TextStyle(fontSize: 22, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 10),
-                  Image.network("https://yemeksepeti.dhmedia.io/image/fd-tr/Products/24324517.jpg", width: 200),
-                  const SizedBox(height: 10),
-                  Container(
-                    width: 400,
-                    padding: const EdgeInsets.all(16.0),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.deepPurpleAccent, width: 1),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Align(
-                          alignment: Alignment.centerRight,
-                          child: Text("Ali Efe SONMEZ", style: TextStyle(fontSize: 15, color: Colors.deepPurpleAccent)),
-                        ),
-                        Text("${yemek.recipeName} icin gerekli malzemeler:", style: const TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 5),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(malzemeleriFormatla(yemek.ingredients), style: const TextStyle(fontSize: 16, color: Colors.deepPurpleAccent)),
-                        ),
-                        const SizedBox(height: 10),
-                        Text("${yemek.recipeName} Yapilisi:", style: const TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 5),
-                        Text(satirla(yemek.recipeText), style: const TextStyle(fontSize: 16, color: Colors.deepPurpleAccent)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+
+
+                 Column(
+  children: [
+    // Arama Çubuğu
+    TextField(
+      controller: malzemearama,
+      decoration: const InputDecoration(
+        hintText: 'Malzeme ara ve seç...',
+        border: OutlineInputBorder(),
+      ),
+      onChanged: (deger) {
+        setState(() {}); // Her harfte listeyi anlık filtrelemek için
+      },
+    ),
+    
+    const SizedBox(height: 5),
+
+    
+    Container(
+      height: 150, 
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade400),
+        borderRadius: BorderRadius.circular(8),
+        
+      ),
+      child: ListView.builder(
+        padding:  EdgeInsets.zero,
+        itemCount: _tumMalzemelerTest.where((m) => m.toLowerCase().contains(arama.text.toLowerCase())).length,
+        itemBuilder: (context, index) {
+          // Filtrelenmiş malzemeler
+          final filtrelenmisListe = _tumMalzemelerTest.where((m) => m.toLowerCase().contains(arama.text.toLowerCase())).toList();
+          final malzeme = filtrelenmisListe[index];
+          final zatenSeciliMi = _secilenMalzemeler.contains(malzeme);
+
+          return ListTile(
+            title: Text(malzeme),
+            trailing: Icon(
+              zatenSeciliMi ? Icons.check_box : Icons.add_box_outlined,
+              color: zatenSeciliMi ? Colors.green : Colors.grey,
             ),
+            //tileColor: zatenSeciliMi ? const Color.fromARGB(255, 3, 76, 5) : Colors.white, Arkaplanı bozuyor çözemedim
+            onTap: () {
+              setState(() {
+                if (zatenSeciliMi) {
+                  _secilenMalzemeler.remove(malzeme); // Seçimliyse çıkar
+                } else {
+                  _secilenMalzemeler.add(malzeme); // Seçili değilse ekle
+                }
+              });
+            },
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          widget.onSekmeDegistir(2);
+    ),
+
+    const SizedBox(height: 10),
+
+    // 4. Seçilenleri gösteren alan (İsteğe bağlı)
+    Text("Seçilenler: ${_secilenMalzemeler.join(', ')}", style: const TextStyle(fontWeight: FontWeight.bold)),
+  ],
+),
+
+
+              Expanded(child: 
+           ListView.builder(
+            itemCount: tarifler.length,
+            itemBuilder: (context,index){
+              final yemek =tarifler[index];
+              
+              return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: ListTile(
+        leading: const Icon(Icons.restaurant_menu, color: Colors.deepPurple),
+        title: Text(
+          yemek.recipeName,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        subtitle: Text(
+          "Malzeme sayısı: ${yemek.ingredients.length}",
+          style: const TextStyle(color: Colors.grey),
+        ),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        onTap: () {
+          widget.onSekmeDegistir(1,arananYemek: yemek.recipeName);
         },
-        child: const Text('Geri'),
       ),
+    );
+            },
+            
+          )
+            )
+            ]
+            )
+          );
+        },
+      ),
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: () {
+      //     widget.onSekmeDegistir(2);
+      //   },
+      //   child: const Text('Geri'),
+      // ),
     );
   }
 }
