@@ -1,3 +1,39 @@
+class User {
+  final int userId;
+  final String username;
+  final String password;
+  final String privilege_level;
+  final String email;
+
+  const User({
+    required this.userId,
+    required this.username,
+    required this.password,
+    required this.privilege_level,
+    required this.email
+  });
+
+
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      userId: json['userid'] as int? ?? 0,
+      username: json['username'] as String? ?? '',
+      password: json['password'] as String? ?? '',
+      privilege_level: json['level'] as String? ?? '',
+      email: json['email'] as String? ?? '',
+    );
+  }
+  Map<String, dynamic> toJson() {
+    return {
+      'userid':userId,
+      'username': username,
+      'password': password,
+      'level':privilege_level,
+      'email':email,
+    };
+  }
+}
+
 class Ingredient {
   final String name;
   final num amount; // int yerine num veya double kullanarak 10.00 gibi ondalıklı tipleri de güvenle alırız
