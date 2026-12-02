@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'pages/yemek_page.dart';
 import 'pages/homesearchpage.dart';
 import 'pages/addrec.dart';
+import 'pages/hesap_page.dart'; // YENİ: Hesap sekmesi
+
+// Geliştirme için: kendi imzalı (localhost) HTTPS sertifikasını kabul eder.
 class DevHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
@@ -38,7 +41,8 @@ class AnaSayfa extends StatefulWidget {
 class _AnaSayfaState extends State<AnaSayfa> {
   String? secilenArananYemekAdi;
   int seciliSekme = 0;
-//alt sayfa kısımmı
+
+  // Sekmelerin içerikleri. Sıra, alttaki menü butonlarının sırasıyla aynı olmalı.
   @override
   Widget build(BuildContext context) => Scaffold(
     body: IndexedStack(
@@ -62,11 +66,11 @@ class _AnaSayfaState extends State<AnaSayfa> {
           }
         });
         },),
-        SizedBox.shrink(),
+        HesapPage(), // YENİ: eski SizedBox.shrink() yerine
       ],
     ),
 
-    // Alt menü aynı bırakıldı.
+    // Alt menü
     bottomNavigationBar: NavigationBar(
       selectedIndex: seciliSekme,
       onDestinationSelected: (i) => setState(() => seciliSekme = i),
@@ -91,7 +95,12 @@ class _AnaSayfaState extends State<AnaSayfa> {
           selectedIcon: Icon(Icons.search),
           label: 'Ara',
         ),
-        NavigationDestination(icon: Icon(Icons.access_alarm), label: ''),
+        // YENİ: eski boş saat ikonu yerine Hesap sekmesi
+        NavigationDestination(
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
+          label: 'Hesap',
+        ),
       ],
     ),
   );

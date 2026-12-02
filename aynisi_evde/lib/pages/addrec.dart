@@ -1,62 +1,51 @@
 import 'dart:convert';
-import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'recipe.dart'; 
-
+import '../auth_service.dart'; // YENİ: token ve API adresi için
+import 'recipe.dart';
 
 
 class ApiServisi {
-  //static const _adres = 'https://10.0.2.2:7100/api/Recipes'; //  'https://localhost:7100/api/Recipes';
-  static String getadres(){
-   if(kIsWeb){
-    return 'https://localhost:7100/api/Recipes';
-   }
-   else if(Platform.isAndroid){
-      return 'https://10.0.2.2:7100/api/Recipes';
-   }
-   else{
-      return 'https://localhost:7100/api/Recipes';
-   }
-  }
-  static Future<bool> tariflereEkle(String recipeName, String recipeVideoUrl,String recipetex,List<Ingredient> malzemeler) async {
-   try {
-    // 1. getadres() hangi adres üzerinden döneceği
-    final String address = getadres(); 
-    final Uri url = Uri.parse(address);
-
-    // 2. Map Yapısı gönderilecek veri için
-    Recipe recipeData = Recipe(
-  recipeId: 0,
-  recipeName: recipeName,
-  recipeText: recipetex,
-  ingredients: malzemeler,
-);
-
-    // 3. HTTP POST İsteği
-    final response = await http.post(
-      url,
-      headers: {
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Accept': 'application/json',
-      },
-      body: jsonEncode(recipeData),
-    );
-
-    // Response durumuna bak
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      return true;
-    } else {
-      print('API Hata Kodu: ${response.statusCode}');
-      print('API Yanıtı: ${response.body}');
-      return false;
+  //tarif eklerken kullanıcı girişi var mı diye kontrol, eğer yoksa hata
+  static Future<String?> tariflereEkle(String recipeName, String recipeVideoUrl,
+      String recipetex, List<Ingredient> malzemeler) async {
+    // Giriş yoksa isteği hiç göndermeden uyar
+    if (!await AuthService.isLoggedIn()) {
+      return 'Tarif eklemek için önce Hesap sekmesinden giriş yapın.';
     }
-  } catch (e) {
-    print('Bağlantı Hatası: $e');
-    return false;
+    try {
+      //tarif veri yapısı
+      final recipeData = Recipe(
+        recipeId: 0, 
+        recipeName: recipeName,
+        recipeText: recipetex,
+        ingredients: malzemeler,
+      );
+
+      // recipe ve gönderen bilgisini yollama
+      final response = await http.post(
+        Uri.parse('${AuthService.baseUrl}/api/Recipes'),
+        headers: await AuthService.authHeaders(),
+        body: jsonEncode({
+          ...recipeData.toJson(),
+          'recipe_video': recipeVideoUrl,
+        }),
+      );
+
+      //hata kodu kontrolü? 200 ve 201 başarılı, 401 token hatalı, 404 normal hata vs vs
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return null; 
+      }
+      if (response.statusCode == 401) {
+        // token geçersiz/süresi dolmuş: sil ve tekrar giriş iste
+        await AuthService.logout();
+        return 'Oturum süresi doldu, Hesap sekmesinden tekrar giriş yapın.';
+      }
+      return 'Tarif eklenemedi (${response.statusCode}): ${response.body}';
+    } catch (e) {
+      return 'Bağlantı hatası: $e';
+    }
   }
-} 
 }
 
 
@@ -170,7 +159,33 @@ Text("Yemek Adı:", style: const TextStyle(fontSize: 22, color: Colors.deepPurpl
         border: OutlineInputBorder(),
       ),
     ),),
-                       TextButton(onPressed: () async{print(recipename_control.text); bool sonuc =await ApiServisi.tariflereEkle(recipename_control.text,recipevideo_control.text,reciperecp_control.text,const[]);}, child: Text("TarifEkle", style: const TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)))
+                       // YENİ: sonucu ekranın altında mesaj olarak gösterir,
+                       // başarılıysa formu temizler.
+                       TextButton(
+                         onPressed: () async {
+                           final hata = await ApiServisi.tariflereEkle(
+                             recipename_control.text,
+                             recipevideo_control.text,
+                             reciperecp_control.text,
+                             const [], // malzemeler şimdilik boş (ayrı bir iş)
+                           );
+                           if (!mounted) return;
+                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                             content: Text(hata ??
+                                 'Tarif gönderildi, admin onayından sonra yayınlanacak.'),
+                           ));
+                           if (hata == null) {
+                             recipename_control.clear();
+                             recipevideo_control.clear();
+                             reciperecp_control.clear();
+                           }
+                         },
+                         child: const Text("TarifEkle",
+                             style: TextStyle(
+                                 fontSize: 18,
+                                 color: Colors.deepPurpleAccent,
+                                 fontWeight: FontWeight.bold)),
+                       ),
                       ],
                     ),
                   ),
