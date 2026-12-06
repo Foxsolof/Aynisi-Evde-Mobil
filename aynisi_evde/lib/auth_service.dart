@@ -4,19 +4,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
-// Giriş, kayıt ve çıkış işlemleri burada toplandı.
+
 class AuthService {
-  // API adresi (Chrome: localhost, Android emülatör: 10.0.2.2)
+  // API adres bulma: android için biraz farklı olması lazım yoksa sıkıntı oluyor
   static String get baseUrl {
     if (kIsWeb) return 'https://localhost:7100';
     if (Platform.isAndroid) return 'https://10.0.2.2:7100';
     return 'https://localhost:7100';
   }
 
-  static const _storage = FlutterSecureStorage(); // token'ı güvenli saklar
+  static const _storage = FlutterSecureStorage(); // tokeni tutar
   static const _jsonHeader = {'Content-Type': 'application/json; charset=UTF-8'};
 
-  // Giriş yapar. Başarılıysa null, hata varsa hata mesajı döner.
+  // Giriş yapma fonksiyonu
   static Future<String?> login(String email, String password) async {
     try {
       final res = await http.post(
