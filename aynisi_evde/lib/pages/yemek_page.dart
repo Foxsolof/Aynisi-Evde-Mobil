@@ -183,6 +183,10 @@ SizedBox(width: 150,child:
                           alignment: Alignment.centerRight,
                           child: Text("Ali Efe SONMEZ", style: TextStyle(fontSize: 15, color: Colors.deepPurpleAccent)),
                         ),
+                         Align(
+                          alignment: Alignment.centerRight,
+                          child: IconButton(onPressed: (){print("x");} , icon: Icon(Icons.star,color:Colors.amberAccent))
+                        ),
                         Text("${yemek.recipeName} icin gerekli malzemeler:", style: const TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 5),
                         Align(

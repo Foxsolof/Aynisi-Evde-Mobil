@@ -1,10 +1,16 @@
+import 'dart:convert';
 import 'dart:io';
-import 'package:aynisi_evde/pages/homesearchpage.dart';
+import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'pages/yemek_page.dart';
 import 'pages/homesearchpage.dart';
 import 'pages/addrec.dart';
-import 'pages/hesap_page.dart'; // YENİ: Hesap sekmesi
+import 'pages/hesap_page.dart';
+import 'pages/dolabim_page.dart';
+import 'pages/recipe.dart';
+import 'pages/favorites.dart';
 
 // Geliştirme için: kendi imzalı (localhost) HTTPS sertifikasını kabul eder.
 class DevHttpOverrides extends HttpOverrides {
@@ -66,7 +72,9 @@ class _AnaSayfaState extends State<AnaSayfa> {
           }
         });
         },),
-        HesapPage(), // YENİ: eski SizedBox.shrink() yerine
+        HesapPage(),
+        DolabimPage(),
+        FavoriPage(), // YENİ: eski SizedBox.shrink() yerine
       ],
     ),
 
@@ -101,67 +109,163 @@ class _AnaSayfaState extends State<AnaSayfa> {
           selectedIcon: Icon(Icons.person),
           label: 'Hesap',
         ),
+        NavigationDestination(
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
+          label: 'MalzemeEkle',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
+          label: 'Favori',
+        ),
       ],
     ),
   );
 }
 
-class Anasayfa_content extends StatelessWidget {
-  const Anasayfa_content({super.key});
+
+
+
+
+
+class ApiServisi {
+  //static const _adres = 'https://10.0.2.2:7100/api/Recipes'; //  'https://localhost:7100/api/Recipes';
+  static String getadres(){
+   if(kIsWeb){
+    return 'https://localhost:7100/api/Recipes';
+   }
+   else if(Platform.isAndroid){
+      return 'https://10.0.2.2:7100/api/Recipes';
+   }
+   else{
+      return 'https://localhost:7100/api/Recipes';
+   }
+  }
+  static Future<List<Recipe>> tarifleriGetir() async {
+    
+    final cevap = await http.get(Uri.parse(getadres()));
+    if (cevap.statusCode != 200) {
+      throw Exception('Sunucu hatası: ${cevap.statusCode}');
+    }
+    final List<dynamic> jsonListesi = jsonDecode(cevap.body);
+    return jsonListesi
+        .map((eleman) => Recipe.fromJson(eleman as Map<String, dynamic>))
+        .toList();
+  }
+}
+class Anasayfa_content extends StatefulWidget {
+  
+const Anasayfa_content({super.key});
+  @override
+  State<Anasayfa_content> createState() => _Anasayfa_content();
+}
+
+class _Anasayfa_content extends State<Anasayfa_content> {
+ 
+late Future<List<Recipe>> futureTarifler;
+final random = Random();
+int? sayi1;
+  int? sayi2;
+@override
+void initState() {
+  super.initState();
+  futureTarifler = ApiServisi.tarifleriGetir();
+}
+
+void rastgeleSec(int uzunluk) {
+    sayi1 = random.nextInt(uzunluk);
+    sayi2 = random.nextInt(uzunluk);
+
+    if (uzunluk >= 2) {
+      while (sayi2 == sayi1) {
+        sayi2 = random.nextInt(uzunluk);
+      }
+    }
+}
 
 @override
-//arkaplan
-Widget build(BuildContext context) => Container(
-  decoration: const BoxDecoration(
-    gradient: LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [
-        Color(0xFFF4E8D0),
-        Color(0xFFB6C99B),
-        Color.fromARGB(255, 182, 10, 10),
-        ],),),
-//anasayfa içerik
-  child: SafeArea(
-    child: Column(
-      children: [
-        // Hoş geldin mesajı
-         const Padding(
-          padding: EdgeInsets.only(top:20,bottom:16,left:40,right:40),
-          child: Text('aynısı evdeye hoş geldiniz!\nbu sayfa henüz bir prototip, son haline hiçbir şeklide benzemeyebilir!',style: TextStyle(fontSize: 28,fontWeight: FontWeight.bold,color: Color(0xFF008A21),),),),
-          // Video çerçevesi
-        Expanded(
-          child: Center(
-            child: Container(
-              // Genişlik
-              width: double.infinity,
-              // Maksimum genişlik
-              constraints: const BoxConstraints(maxWidth: 6000),
-              margin: const EdgeInsets.all(12), // Dış boşluk
-              padding: const EdgeInsets.all(14), // İç boşluk
-              decoration: BoxDecoration(
-                color: const Color(0xFFE5F6F3),
-                border: Border.all(color: const Color(0xFF008A21),width: 3),
-                borderRadius: BorderRadius.circular(12),),
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF9B6542),
-                    borderRadius: BorderRadius.circular(6),),
-                  child: const Center(
-                    child: Icon(
-                      Icons.play_circle_outline,
-                      size: 72,
-                      color: Colors.white,),),),
-                      ),),),),
-                      IconButton(onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-          builder: (context) => const YemekEklePage(),),);}, icon: const Icon(Icons.airlines))
-                      ]
-                      
-                      ),
-                      ), );
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Yemekler Sayfası (API)'),
+        backgroundColor: Colors.green.shade400,
+      ),
+      
+      body: FutureBuilder<List<Recipe>>(
+        future: futureTarifler,
+        builder: (context, snapshot) {
+          
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } 
+          
+          else if (snapshot.hasError) {
+            return Center(child: Text("Hata Oluştu: ${snapshot.error}\n(Lütfen API'nin açık olduğundan emin olun)"));
+          } 
+          
+          else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return const Center(child: Text("Hiç yemek tarifi bulunamadı."));
+          }
+final random = Random();
+          final tarifler = snapshot.data!;
+          
+
+if (sayi1 == null || sayi2 == null) {
+  rastgeleSec(tarifler.length);
+}
+
+var yemek1 = tarifler[sayi1!];
+var yemek2 = tarifler[sayi2!];
+
+
+          return Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text("AnaSayfa", style: const TextStyle(fontSize: 32, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 48),
+            Text("Günün Önerisi", style: const TextStyle(fontSize: 32, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+                   Row(mainAxisAlignment: MainAxisAlignment.center,children: [
+
+Column(mainAxisAlignment: MainAxisAlignment.center,children:[
+                  
+                                 Text(yemek1.recipeName, style: const TextStyle(fontSize: 22, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
+                  Image.network("https://yemeksepeti.dhmedia.io/image/fd-tr/Products/24324517.jpg", width: 200),
+                  const SizedBox(height: 10),
+                   ]),
+                   const SizedBox(height: 50),
+                  Column(mainAxisAlignment: MainAxisAlignment.center,children:[
+                  
+                                 Text(yemek2.recipeName, style: const TextStyle(fontSize: 22, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
+                  Image.network("https://yemeksepeti.dhmedia.io/image/fd-tr/Products/24324517.jpg", width: 200),
+                  const SizedBox(height: 10),
+                   ]),
+
+
+                   ]),
+                Row(mainAxisAlignment: MainAxisAlignment.center,children: [
+
+
+    TextButton(onPressed:(){ setState(() {
+      rastgeleSec(tarifler.length);
+      
+    });}, child: Text("Yenile", style: const TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold))),
+   
+
+                  ],)
+                ],
+              ),
+            ),
+          );
+        },
+        
+      ),
+      
+    );
+  }
 }
