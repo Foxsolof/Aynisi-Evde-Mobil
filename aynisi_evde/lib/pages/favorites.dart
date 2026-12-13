@@ -5,15 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../auth_service.dart';
 import 'hesap_page.dart';
+import 'recipe.dart';
 
-class HomeIngApi {
+class FavorApi {
   static String getadres() {
     if (kIsWeb) {
-      return 'https://localhost:7100/api/HomeIng';
+      return 'https://localhost:7100/api';
     } else if (Platform.isAndroid) {
-      return 'https://10.0.2.2:7100/api/HomeIng';
+      return 'https://10.0.2.2:7100/api';
     } else {
-      return 'https://localhost:7100/api/HomeIng';
+      return 'https://localhost:7100/api';
     }
   }
 
@@ -27,7 +28,7 @@ class HomeIngApi {
 
   static Future<List<dynamic>> evdekileriGetir() async {
     final cevap = await http.get(
-      Uri.parse(getadres()),
+      Uri.parse('${getadres()}/HomeIng'),
       headers: await _headers(),
     );
     if (cevap.statusCode != 200) {
@@ -37,20 +38,27 @@ class HomeIngApi {
   }
 
   static Future<List<dynamic>> tumMalzemeleriGetir() async {
-    final cevap = await http.get(Uri.parse('${getadres()}/all'));
+    final cevap = await http.get(Uri.parse('${getadres()}/HomeIng/all'));
     if (cevap.statusCode != 200) {
       throw Exception('Malzemeler alınamadı: ${cevap.statusCode}');
     }
-    return jsonDecode(cevap.body) as List<dynamic>;
+    final List<dynamic> jsonListesi = jsonDecode(cevap.body);
+    return jsonListesi
+      .map((e) {
+        if (e is String) return e;
+        final map = e as Map<String, dynamic>;
+        return (map['name'] ?? map['ingredientName'] ?? map['malzemeAdi'] ?? '').toString();
+      })
+      .where((ad) => ad.isNotEmpty)
+      .toList();
   }
 
-  static Future<void> malzemeKaydet(int ingredientId, double amount) async {
+  static Future<void> FavoriUpdate(int recipe_id) async {
     final cevap = await http.post(
-      Uri.parse(getadres()),
+      Uri.parse('${getadres()}/Favori'),
       headers: await _headers(),
       body: jsonEncode({
-        'ingredient_id': ingredientId,
-        'amount': amount,
+        'recipe_id': recipe_id,
       }),
     );
     if (cevap.statusCode != 200) {
@@ -60,12 +68,40 @@ class HomeIngApi {
 
   static Future<void> malzemeSil(int ingredientId) async {
     final cevap = await http.delete(
-      Uri.parse('${getadres()}/$ingredientId'),
+      Uri.parse('${getadres()}/HomeIng/$ingredientId'),
       headers: await _headers(),
     );
     if (cevap.statusCode != 200) {
       throw Exception('Silinemedi: ${cevap.statusCode}');
     }
+  }
+  static Future<List<Recipe>> tarifleriGetir() async {
+    
+    final cevap = await http.get(Uri.parse('${getadres()}/HomeIng'));
+    // 200 (OK) dışındaki her durumda hata fırlat; FutureBuilder bunu yakalar.
+    if (cevap.statusCode != 200) {
+      throw Exception('Sunucu hatası: ${cevap.statusCode}');
+    }
+    // Gelen JSON metnini listeye çevir
+    final List<dynamic> jsonListesi = jsonDecode(cevap.body);
+    // Her JSON elemanını Recipe nesnesine dönüştürüp liste olarak döndür
+    return jsonListesi
+        .map((eleman) => Recipe.fromJson(eleman as Map<String, dynamic>))
+        .toList();
+  }
+  static Future<List<Recipe>> FavorileriGetir() async {
+    
+    final cevap = await http.get(Uri.parse('${getadres()}/Favori'),
+    headers: await _headers(),);
+    // 200 (OK) dışındaki her durumda hata fırlat; FutureBuilder bunu yakalar.
+    if (cevap.statusCode != 200) {
+      throw Exception('Sunucu hatası: ${cevap.statusCode}');
+    }
+    // Gelen JSON metnini listeye çevir
+    final List<dynamic> jsonListesi = jsonDecode(cevap.body);
+    return jsonListesi
+        .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 }//api end
 
@@ -81,9 +117,17 @@ class _FavoriPageState extends State<FavoriPage> {
   late Future<bool> futureGirisKontrol;
   late Future<List<dynamic>> futureEvdekiler;
   late Future<List<dynamic>> futureTumMalzemeler;
-
+  late Future<List<dynamic>> futureTumTarifler;
+  late Future<List<dynamic>> futureFavoriler;
   int? _secilenMalzemeId;
   final miktarCtrl = TextEditingController();
+
+final arama = TextEditingController();
+// Malzeme arama kutusunun kontrolcüsü
+final malzemearama = TextEditingController();
+String _aramaMetni="";
+final Set<String> _secilenMalzemeler = {};
+
 
   @override
   void initState() {
@@ -93,8 +137,11 @@ class _FavoriPageState extends State<FavoriPage> {
 
   void _verileriYenile() {
     futureGirisKontrol = AuthService.isLoggedIn();
-    futureEvdekiler = HomeIngApi.evdekileriGetir();
-    futureTumMalzemeler = HomeIngApi.tumMalzemeleriGetir();
+    futureEvdekiler = FavorApi.evdekileriGetir();
+    futureTumMalzemeler = FavorApi.tumMalzemeleriGetir();
+    futureTumTarifler= FavorApi.tarifleriGetir();
+    futureFavoriler= FavorApi.FavorileriGetir();
+
   }
 
   @override
@@ -103,7 +150,7 @@ class _FavoriPageState extends State<FavoriPage> {
     super.dispose();
   }
 
-  Future<void> _ekle() async {
+  Future<void> _Update(recipe_id) async {
     final miktar = double.tryParse(miktarCtrl.text.replaceAll(',', '.'));
     if (_secilenMalzemeId == null || miktar == null || miktar <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -112,7 +159,7 @@ class _FavoriPageState extends State<FavoriPage> {
       return;
     }
 
-    await HomeIngApi.malzemeKaydet(_secilenMalzemeId!, miktar);
+    await FavorApi.FavoriUpdate(_secilenMalzemeId!);
     miktarCtrl.clear();
     setState(() {
       _secilenMalzemeId = null;
@@ -121,7 +168,7 @@ class _FavoriPageState extends State<FavoriPage> {
   }
 
   Future<void> _sil(int ingredientId) async {
-    await HomeIngApi.malzemeSil(ingredientId);
+    await FavorApi.malzemeSil(ingredientId);
     setState(() {
       _verileriYenile();
     });
@@ -131,7 +178,7 @@ class _FavoriPageState extends State<FavoriPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Evdeki Malzemelerim'),
+        title: const Text('Favori Tariflerim'),
         backgroundColor: Colors.green.shade400,
       ),
       body: FutureBuilder<bool>(
@@ -149,7 +196,7 @@ class _FavoriPageState extends State<FavoriPage> {
                   const Icon(Icons.lock, size: 64, color: Colors.deepPurpleAccent),
                   const SizedBox(height: 12),
                   const Text(
-                    'Evdeki malzemeleri görmek için giriş yapmalısınız.',
+                    'Favori tariflerinizi görmek için giriş yapmalısınız.',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
@@ -169,134 +216,144 @@ class _FavoriPageState extends State<FavoriPage> {
           }
 
           return FutureBuilder<List<dynamic>>(
-            future: Future.wait([futureEvdekiler, futureTumMalzemeler]),
+            future: Future.wait([futureFavoriler, futureTumMalzemeler]),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
                 return Center(
-                  child: Text(
-                    "Hata Oluştu: ${snapshot.error}\n(Lütfen API'nin açık olduğundan emin olun)",
-                    textAlign: TextAlign.center,
-                  ),
+                  child: Text("Hata Oluştu: ${snapshot.error}\n(Lütfen API'nin açık olduğundan emin olun)"),
                 );
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return const Center(child: Text("Henüz favori tarifiniz bulunmuyor."));
               }
 
-              final evdekiler = snapshot.data![0] as List<dynamic>;
-              final tumMalzemeler = snapshot.data![1] as List<dynamic>;
+              final List<Recipe> favorilerAll = snapshot.data![0] as List<Recipe>;
+              final List<String> malzemelerAll = snapshot.data![1] as List<String>;
 
-              return Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 400,
-                        padding: const EdgeInsets.all(16.0),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.deepPurpleAccent, width: 1),
-                        ),
-                        child: Column(
-                          children: [
-                            const Text(
-                              "Malzeme Ekle / Güncelle",
-                              style: TextStyle(
-                                fontSize: 18,
-                                color: Colors.deepPurpleAccent,
-                                fontWeight: FontWeight.bold,
-                              ),
+              final List<Recipe> filtrelenmisFavoriler = favorilerAll.where((t) {
+                final isimUyuyor = arama.text.trim().isEmpty ||
+                    t.recipeName.toUpperCase().contains(arama.text.trim().toUpperCase());
+                final malzemeUyuyor = _secilenMalzemeler.every(
+                  (secilen) => t.ingredients.any((ing) => ing.name.toUpperCase() == secilen.toUpperCase()),
+                );
+                return isimUyuyor && malzemeUyuyor;
+              }).toList();
+
+              final List<String> filtrelenmisMalzemeler = malzemelerAll
+                  .where((m) => m.toLowerCase().contains(malzemearama.text.toLowerCase()))
+                  .toList();
+
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    // ---------- Yemek adı arama satırı ----------
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 180,
+                          child: TextField(
+                            controller: arama,
+                            onSubmitted: (_) => setState(() {}),
+                            decoration: const InputDecoration(
+                              hintText: 'Favorilerde ara...',
+                              border: OutlineInputBorder(),
+                              isDense: true,
                             ),
-                            const SizedBox(height: 10),
-                            DropdownButtonFormField<int>(
-                              value: _secilenMalzemeId,
-                              isExpanded: true,
-                              hint: const Text('Malzeme seçin'),
-                              items: tumMalzemeler.map((m) {
-                                return DropdownMenuItem<int>(
-                                  value: m['ingredient_id'] as int,
-                                  child: Text("${m['name']} (${m['unit']})"),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => setState(() {}),
+                          child: const Text(
+                            "Ara",
+                            style: TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // ---------- Malzeme seçme bölümü ----------
+                    TextField(
+                      controller: malzemearama,
+                      decoration: const InputDecoration(
+                        hintText: 'Malzeme ara ve seç...',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 5),
+                    Container(
+                      height: 150,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade400),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: ListView.builder(
+                        padding: EdgeInsets.zero,
+                        itemCount: filtrelenmisMalzemeler.length,
+                        itemBuilder: (context, index) {
+                          final malzeme = filtrelenmisMalzemeler[index];
+                          final zatenSeciliMi = _secilenMalzemeler.contains(malzeme);
+
+                          return ListTile(
+                            title: Text(malzeme),
+                            trailing: Icon(
+                              zatenSeciliMi ? Icons.check_box : Icons.add_box_outlined,
+                              color: zatenSeciliMi ? Colors.green : Colors.grey,
+                            ),
+                            onTap: () {
+                              setState(() {
+                                if (zatenSeciliMi) {
+                                  _secilenMalzemeler.remove(malzeme);
+                                } else {
+                                  _secilenMalzemeler.add(malzeme);
+                                }
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      "Seçilenler: ${_secilenMalzemeler.join(', ')}",
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // ---------- Filtrelenmiş favori tarif listesi ----------
+                    Expanded(
+                      child: filtrelenmisFavoriler.isEmpty
+                          ? const Center(child: Text("Eşleşen favori tarif bulunamadı."))
+                          : ListView.builder(
+                              itemCount: filtrelenmisFavoriler.length,
+                              itemBuilder: (context, index) {
+                                final yemek = filtrelenmisFavoriler[index];
+                                return Card(
+                                  margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                  elevation: 3,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  child: ListTile(
+                                    leading: const Icon(Icons.star, color: Colors.yellow),
+                                    title: Text(
+                                      yemek.recipeName,
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                    ),
+                                   
+                                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                                  ),
                                 );
-                              }).toList(),
-                              onChanged: (val) => setState(() => _secilenMalzemeId = val),
+                              },
                             ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: TextField(
-                                    controller: miktarCtrl,
-                                    keyboardType: TextInputType.number,
-                                    decoration: const InputDecoration(
-                                      hintText: 'Miktar girin',
-                                      border: OutlineInputBorder(),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                TextButton(
-                                  onPressed: _ekle,
-                                  child: const Text(
-                                    "Kaydet",
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      color: Colors.deepPurpleAccent,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Container(
-                        width: 400,
-                        padding: const EdgeInsets.all(16.0),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.deepPurpleAccent, width: 1),
-                        ),
-                        child: Column(
-                          children: [
-                            const Text(
-                              "Dolabımdaki Malzemeler:",
-                              style: TextStyle(
-                                fontSize: 18,
-                                color: Colors.deepPurpleAccent,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            if (evdekiler.isEmpty)
-                              const Text("Henüz kayıtlı malzeme yok.")
-                            else
-                              for (var item in evdekiler)
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      "\u{1F962} ${item['amount']} ${item['unit']} ${item['name']}",
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        color: Colors.deepPurpleAccent,
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete, color: Colors.red),
-                                      onPressed: () => _sil(item['ingredient_id'] as int),
-                                    ),
-                                  ],
-                                ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               );
             },

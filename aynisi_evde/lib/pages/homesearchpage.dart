@@ -17,22 +17,22 @@ class ApiServisi {
   static String getadres(){
    if(kIsWeb){
     // Web'de tarayıcı doğrudan localhost'a erişebilir.
-    return 'https://localhost:7100/api/Recipes';
+    return 'https://localhost:7100/api';
    }
    else if(Platform.isAndroid){
       // Android emülatöründe 10.0.2.2, bilgisayarın localhost'unu temsil eder.
-      return 'https://10.0.2.2:7100/api/Recipes';
+      return 'https://10.0.2.2:7100/api';
    }
    else{
       // Diğer platformlar (Windows, iOS simülatör, macOS vb.)
-      return 'https://localhost:7100/api/Recipes';
+      return 'https://localhost:7100/api';
    }
   }
 
   // API'ye GET isteği atar, gelen JSON listesini Recipe nesnelerine çevirir.
   static Future<List<Recipe>> tarifleriGetir() async {
     
-    final cevap = await http.get(Uri.parse(getadres()));
+    final cevap = await http.get(Uri.parse('${getadres()}/Recipes'));
     // 200 (OK) dışındaki her durumda hata fırlat; FutureBuilder bunu yakalar.
     if (cevap.statusCode != 200) {
       throw Exception('Sunucu hatası: ${cevap.statusCode}');
@@ -43,6 +43,18 @@ class ApiServisi {
     return jsonListesi
         .map((eleman) => Recipe.fromJson(eleman as Map<String, dynamic>))
         .toList();
+  }
+  static Future<List<dynamic>> tumMalzemeleriGetir() async {
+    final cevap = await http.get(Uri.parse('${getadres()}/HomeIng/all'));
+    if (cevap.statusCode != 200) {
+      throw Exception('Malzemeler alınamadı: ${cevap.statusCode}');
+    }
+    final List<dynamic> jsonListesi = jsonDecode(cevap.body);
+  return jsonListesi.map((e) {
+    if (e is String) return e;
+    final map = e as Map<String, dynamic>;
+    return (map['name'] ?? map['ingredientName'] ?? map['malzemeAdi'] ?? '').toString();
+  }).where((ad) => ad.isNotEmpty).toList();
   }
 }
 
@@ -67,7 +79,7 @@ class _YemekPageState extends State<Homesearch> {
   
   // API'den gelecek tarif listesini bekleyen Future (FutureBuilder'da kullanılır)
   late Future<List<Recipe>> futureTarifler;
-
+late Future<dynamic> futureTumMalzemeler;
 // Yemek adı arama kutusunun kontrolcüsü
 final arama = TextEditingController();
 // Malzeme arama kutusunun kontrolcüsü
@@ -105,7 +117,8 @@ void dispose(){
   @override
   void initState() {
     super.initState();
-    futureTarifler = ApiServisi.tarifleriGetir(); 
+    futureTarifler = ApiServisi.tarifleriGetir();
+    futureTumMalzemeler=ApiServisi.tumMalzemeleriGetir(); 
     
   }
 
@@ -120,8 +133,8 @@ void dispose(){
       ),
       
       // FutureBuilder: API cevabının durumuna göre ekranı çizer
-      body: FutureBuilder<List<Recipe>>(
-        future: futureTarifler,
+      body:FutureBuilder<List<dynamic>>(
+            future: Future.wait([futureTarifler, futureTumMalzemeler]),
         builder: (context, snapshot) {
           
           // Durum 1: Veri hâlâ yükleniyor -> dönen çember göster
@@ -140,8 +153,9 @@ void dispose(){
           }
 
           // Durum 4: Veri başarıyla geldi
-          final tariflerall = snapshot.data!; //Tüm hepsini tutan liste
-
+          final tariflerxo = snapshot.data!; //Tüm hepsini tutan liste
+          final List<Recipe> tariflerall =tariflerxo[0];
+          final malzemelerall= tariflerxo[1] as List<dynamic>;
           // Filtreleme mantığı:
           // - Yemek adı kutusu boşsa: sadece seçilen malzemelere göre filtrele
           // - Doluysa: hem yemek adına (büyük/küçük harf duyarsız) hem malzemelere göre filtrele
@@ -213,10 +227,10 @@ SizedBox(width: 150,child:
         // NOT: Burada filtre için malzemearama yerine arama (yemek adı kutusu)
         // kullanılmış; malzeme kutusuna yazılanla filtrelenmesi için
         // malzemearama.text olması gerekir.
-        itemCount: _tumMalzemelerTest.where((m) => m.toLowerCase().contains(arama.text.toLowerCase())).length,
+        itemCount:malzemelerall.where((m) => m.toLowerCase().contains(arama.text.toLowerCase())).length,
         itemBuilder: (context, index) {
           // Filtrelenmiş malzemeler
-          final filtrelenmisListe = _tumMalzemelerTest.where((m) => m.toLowerCase().contains(arama.text.toLowerCase())).toList();
+          final filtrelenmisListe = malzemelerall.where((m) => m.toLowerCase().contains(arama.text.toLowerCase())).toList();
           final malzeme = filtrelenmisListe[index];
           // Bu malzeme daha önce seçilmiş mi?
           final zatenSeciliMi = _secilenMalzemeler.contains(malzeme);

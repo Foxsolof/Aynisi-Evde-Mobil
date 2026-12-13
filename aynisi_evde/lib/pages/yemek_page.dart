@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'recipe.dart'; 
+import '../auth_service.dart';
 
 
 // 1. API Servisi (Fonksiyon adı ve veri tipi güncellendi)
@@ -11,18 +12,27 @@ class ApiServisi {
   //static const _adres = 'https://10.0.2.2:7100/api/Recipes'; //  'https://localhost:7100/api/Recipes';
   static String getadres(){
    if(kIsWeb){
-    return 'https://localhost:7100/api/Recipes';
+    return 'https://localhost:7100/api';
    }
    else if(Platform.isAndroid){
-      return 'https://10.0.2.2:7100/api/Recipes';
+      return 'https://10.0.2.2:7100/api';
    }
    else{
-      return 'https://localhost:7100/api/Recipes';
+      return 'https://localhost:7100/api';
    }
   }
+
+static Future _headers() async {
+    final token = await AuthService.getToken();
+    return {
+      'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+  }
+
   static Future<List<Recipe>> tarifleriGetir() async {
     
-    final cevap = await http.get(Uri.parse(getadres()));
+    final cevap = await http.get(Uri.parse('${getadres()}/Recipes'));
     if (cevap.statusCode != 200) {
       throw Exception('Sunucu hatası: ${cevap.statusCode}');
     }
@@ -30,6 +40,36 @@ class ApiServisi {
     return jsonListesi
         .map((eleman) => Recipe.fromJson(eleman as Map<String, dynamic>))
         .toList();
+  }
+  static Future<bool> FavoriUpdate(int recipe_id) async {
+    final cevap = await http.post(
+      Uri.parse('${getadres()}/Favori'),
+      headers: await _headers(),
+      body: jsonEncode({
+        'recipe_id': recipe_id,
+      }),
+    );
+    if (cevap.statusCode != 200) {
+      throw Exception('Kaydedilemedi: ${cevap.statusCode}');
+    }
+    return jsonDecode(cevap.body)['isFavorited'] as bool;
+  }
+  static Future<Set<int>> FavorileriGetir() async {
+    final token = await AuthService.getToken();
+    if (token == null) return {}; // Giriş yapılmadıysa boş küme dön
+
+    final cevap = await http.get(
+      Uri.parse('${getadres()}/Favori'),
+      headers: await _headers(),
+    );
+    if (cevap.statusCode != 200) {
+      return {};
+    }
+    final List<dynamic> jsonListesi = jsonDecode(cevap.body);
+    return jsonListesi
+        .map((e) => (e['recipe_id'] ?? e['recipeid'] ?? e['recipeId'] ?? 0) as int)
+        .where((id) => id != 0)
+        .toSet();
   }
 }
 
@@ -59,6 +99,9 @@ void didUpdateWidget(covariant YemekPage oldWidget) {
         arama.text = _aramaMetni;
       });
     }
+    ApiServisi.FavorileriGetir().then((idler) {
+      if (mounted) setState(() => _favoriIdler = idler);
+    });
   }
 
 
@@ -69,11 +112,17 @@ void dispose(){
   
   super.dispose();
 }
+
+
+Set<int> _favoriIdler = {};
+
   @override
   void initState() {
     super.initState();
     futureTarifler = ApiServisi.tarifleriGetir(); 
-    
+    ApiServisi.FavorileriGetir().then((idler) {
+      if (mounted) setState(() => _favoriIdler = idler);
+    });
   }
 
   
@@ -100,6 +149,31 @@ void dispose(){
     }
     return yeni;
   }
+
+
+
+
+
+Future<void> _Update(int recipe_id) async {
+    if (recipe_id == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Hata: Tarif ID değeri 0 geliyor! (Recipe.fromJson kontrol edin)')),
+      );
+      return;
+    }
+    try {
+      final eklendiMi = await ApiServisi.FavoriUpdate(recipe_id);
+      setState(() {
+        eklendiMi ? _favoriIdler.add(recipe_id) : _favoriIdler.remove(recipe_id);
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Favori hatası: $e')),
+      );
+    }
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +259,13 @@ SizedBox(width: 150,child:
                         ),
                          Align(
                           alignment: Alignment.centerRight,
-                          child: IconButton(onPressed: (){print("x");} , icon: Icon(Icons.star,color:Colors.amberAccent))
+                          child: IconButton(
+    onPressed: () => _Update(yemek.recipeId),
+    icon: Icon(
+      Icons.star,
+      color: _favoriIdler.contains(yemek.recipeId) ? Colors.amber : Colors.grey,
+    ),
+  )
                         ),
                         Text("${yemek.recipeName} icin gerekli malzemeler:", style: const TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 5),
