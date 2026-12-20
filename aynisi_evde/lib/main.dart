@@ -173,6 +173,19 @@ void initState() {
   futureTarifler = ApiServisi.tarifleriGetir();
 }
 
+String fotourl(String url) {
+  if (!url.contains("/embed/")) {
+    return "https://yemeksepeti.dhmedia.io/image/fd-tr/Products/24324517.jpg";
+  }
+
+  try {
+    final videoId = url.split("/embed/")[1].split("?")[0].split("&")[0];
+    return "https://img.youtube.com/vi/$videoId/hqdefault.jpg";
+  } catch (e) {
+    return "https://yemeksepeti.dhmedia.io/image/fd-tr/Products/24324517.jpg";
+  }
+}
+
 void rastgeleSec(int uzunluk) {
     sayi1 = random.nextInt(uzunluk);
     sayi2 = random.nextInt(uzunluk);
@@ -234,7 +247,7 @@ Column(mainAxisAlignment: MainAxisAlignment.center,children:[
                   
                                  Text(yemek1.recipeName, style: const TextStyle(fontSize: 22, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
-                  Image.network("https://yemeksepeti.dhmedia.io/image/fd-tr/Products/24324517.jpg", width: 200),
+                  Image.network(fotourl(yemek1.recipe_video), width: 200),
                   const SizedBox(height: 10),
                    ]),
                    const SizedBox(height: 50),
@@ -242,7 +255,7 @@ Column(mainAxisAlignment: MainAxisAlignment.center,children:[
                   
                                  Text(yemek2.recipeName, style: const TextStyle(fontSize: 22, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
-                  Image.network("https://yemeksepeti.dhmedia.io/image/fd-tr/Products/24324517.jpg", width: 200),
+                  Image.network(fotourl(yemek2.recipe_video), width: 200),
                   const SizedBox(height: 10),
                    ]),
 
