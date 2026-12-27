@@ -11,7 +11,7 @@ class HomeIngApi {
     if (kIsWeb) {
       return 'https://localhost:7100/api/HomeIng';
     } else if (Platform.isAndroid) {
-      return 'https://10.0.2.2:7100/api/HomeIng';
+      return 'https://localhost:7100/api/HomeIng';
     } else {
       return 'https://localhost:7100/api/HomeIng';
     }

@@ -21,7 +21,7 @@ class ApiServisi {
    }
    else if(Platform.isAndroid){
       // Android emülatöründe 10.0.2.2, bilgisayarın localhost'unu temsil eder.
-      return 'https://10.0.2.2:7100/api';
+      return 'https://localhost:7100/api';
    }
    else{
       // Diğer platformlar (Windows, iOS simülatör, macOS vb.)

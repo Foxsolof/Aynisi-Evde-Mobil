@@ -136,7 +136,7 @@ class ApiServisi {
     return 'https://localhost:7100/api/Recipes';
    }
    else if(Platform.isAndroid){
-      return 'https://10.0.2.2:7100/api/Recipes';
+      return 'https://localhost:7100/api/Recipes'; //'https://10.0.2.2:7100/api/Recipes';
    }
    else{
       return 'https://localhost:7100/api/Recipes';
@@ -241,26 +241,63 @@ var yemek2 = tarifler[sayi2!];
             const SizedBox(height: 48),
             Text("Günün Önerisi", style: const TextStyle(fontSize: 32, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
-                   Row(mainAxisAlignment: MainAxisAlignment.center,children: [
-
-Column(mainAxisAlignment: MainAxisAlignment.center,children:[
-                  
-                                 Text(yemek1.recipeName, style: const TextStyle(fontSize: 22, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 10),
-                  Image.network(fotourl(yemek1.recipe_video), width: 200),
-                  const SizedBox(height: 10),
-                   ]),
-                   const SizedBox(height: 50),
-                  Column(mainAxisAlignment: MainAxisAlignment.center,children:[
-                  
-                                 Text(yemek2.recipeName, style: const TextStyle(fontSize: 22, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 10),
-                  Image.network(fotourl(yemek2.recipe_video), width: 200),
-                  const SizedBox(height: 10),
-                   ]),
-
-
-                   ]),
+                  Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 12),
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        child: Column(
+          children: [
+            Text(
+              yemek1.recipeName,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 18,
+                color: Colors.deepPurpleAccent,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Image.network(
+              fotourl(yemek1.recipe_video),
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          children: [
+            Text(
+              yemek2.recipeName,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 18,
+                color: Colors.deepPurpleAccent,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Image.network(
+              fotourl(yemek2.recipe_video),
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    ],
+  ),
+),
                 Row(mainAxisAlignment: MainAxisAlignment.center,children: [
 
 

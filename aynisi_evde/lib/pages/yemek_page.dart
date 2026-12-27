@@ -15,7 +15,7 @@ class ApiServisi {
     return 'https://localhost:7100/api';
    }
    else if(Platform.isAndroid){
-      return 'https://10.0.2.2:7100/api';
+      return 'https://localhost:7100/api';
    }
    else{
       return 'https://localhost:7100/api';

@@ -9,7 +9,7 @@ class AuthService {
   // API adres bulma: android için biraz farklı olması lazım yoksa sıkıntı oluyor
   static String get baseUrl {
     if (kIsWeb) return 'https://localhost:7100';
-    if (Platform.isAndroid) return 'https://10.0.2.2:7100';
+    if (Platform.isAndroid) return 'https://localhost:7100';
     return 'https://localhost:7100';
   }
 
