@@ -37,6 +37,7 @@ class ApiServisi {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        AuthService.tarifGuncelleme.value++;
         return null;
       }
       if (response.statusCode == 401) {

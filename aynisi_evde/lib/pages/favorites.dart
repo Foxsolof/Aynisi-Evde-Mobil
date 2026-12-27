@@ -77,7 +77,7 @@ class FavorApi {
   }
   static Future<List<Recipe>> tarifleriGetir() async {
     
-    final cevap = await http.get(Uri.parse('${getadres()}/HomeIng'));
+    final cevap = await http.get(Uri.parse('${getadres()}/Recipes'));
     // 200 (OK) dışındaki her durumda hata fırlat; FutureBuilder bunu yakalar.
     if (cevap.statusCode != 200) {
       throw Exception('Sunucu hatası: ${cevap.statusCode}');
@@ -133,10 +133,18 @@ final Set<String> _secilenMalzemeler = {};
   void initState() {
     super.initState();
     AuthService.girisDurumu.addListener(_girisDegisti);
+    AuthService.tarifGuncelleme.addListener(_favoriDegisti);
     _verileriYenile();
   }
 
 void _girisDegisti() { 
+    if (mounted) {
+      setState(() {
+        _verileriYenile();
+      });
+    }
+  }
+  void _favoriDegisti() { 
     if (mounted) {
       setState(() {
         _verileriYenile();
@@ -156,6 +164,7 @@ void _girisDegisti() {
   @override
   void dispose() {
     AuthService.girisDurumu.removeListener(_girisDegisti);
+    AuthService.tarifGuncelleme.removeListener(_favoriDegisti);
     miktarCtrl.dispose();
     super.dispose();
   }
@@ -226,7 +235,7 @@ void _girisDegisti() {
           }
 
           return FutureBuilder<List<dynamic>>(
-            future: Future.wait([futureFavoriler, futureTumMalzemeler]),
+            future: Future.wait([futureFavoriler, futureTumMalzemeler,]),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
@@ -239,7 +248,7 @@ void _girisDegisti() {
               }
 
               final List<Recipe> favorilerAll = snapshot.data![0] as List<Recipe>;
-              final List<String> malzemelerAll = snapshot.data![1] as List<String>;
+              final List<String> malzemelerAll = (snapshot.data![1] as List<dynamic>).map((e) => e.toString()).toList();
 
               final List<Recipe> filtrelenmisFavoriler = favorilerAll.where((t) {
                 final isimUyuyor = arama.text.trim().isEmpty ||
@@ -249,7 +258,7 @@ void _girisDegisti() {
                 );
                 return isimUyuyor && malzemeUyuyor;
               }).toList();
-
+                
               final List<String> filtrelenmisMalzemeler = malzemelerAll
                   .where((m) => m.toLowerCase().contains(malzemearama.text.toLowerCase()))
                   .toList();

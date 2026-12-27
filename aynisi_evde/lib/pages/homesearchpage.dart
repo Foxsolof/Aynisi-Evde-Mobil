@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'recipe.dart'; // Recipe modeli (recipeName, ingredients, fromJson vb.)
+import '../auth_service.dart';
 
 
 // ============================================================
@@ -109,7 +110,7 @@ final List<String> _tumMalzemelerTest = ['Meybuz', 'Kıyma', 'Hamur','Domates','
 void dispose(){
   arama.dispose();
    malzemearama.dispose(); //Malzeme listesi ici aramak icin
-
+AuthService.tarifGuncelleme.removeListener(_tarifleriYenile);
   super.dispose();
 }
 
@@ -117,12 +118,19 @@ void dispose(){
   @override
   void initState() {
     super.initState();
+    AuthService.tarifGuncelleme.addListener(_tarifleriYenile);
     futureTarifler = ApiServisi.tarifleriGetir();
     futureTumMalzemeler=ApiServisi.tumMalzemeleriGetir(); 
     
   }
 
-  
+  void _tarifleriYenile() {
+  if (!mounted) return;
+  setState(() {
+    futureTarifler = ApiServisi.tarifleriGetir();
+    futureTumMalzemeler = ApiServisi.tumMalzemeleriGetir();
+  });
+}
   
   @override
   Widget build(BuildContext context) {
@@ -230,8 +238,10 @@ SizedBox(width: 150,child:
         itemCount:malzemelerall.where((m) => m.toLowerCase().contains(arama.text.toLowerCase())).length,
         itemBuilder: (context, index) {
           // Filtrelenmiş malzemeler
-          final filtrelenmisListe = malzemelerall.where((m) => m.toLowerCase().contains(arama.text.toLowerCase())).toList();
-          final malzeme = filtrelenmisListe[index];
+         final filtrelenmisListe = malzemelerall
+    .where((m) => m.toLowerCase().contains(malzemearama.text.toLowerCase()))
+    .toList();
+     final malzeme = filtrelenmisListe[index];
           // Bu malzeme daha önce seçilmiş mi?
           final zatenSeciliMi = _secilenMalzemeler.contains(malzeme);
 

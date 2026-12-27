@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 class AuthService {
   
   static final ValueNotifier<bool> girisDurumu = ValueNotifier<bool>(false);
+  static final ValueNotifier<int> tarifGuncelleme = ValueNotifier<int>(0);
+  static final ValueNotifier<int> favoriGuncelleme = ValueNotifier<int>(0);
   // API adres bulma: android için biraz farklı olması lazım yoksa sıkıntı oluyor
   static String get baseUrl {
     if (kIsWeb) return 'https://localhost:7100';

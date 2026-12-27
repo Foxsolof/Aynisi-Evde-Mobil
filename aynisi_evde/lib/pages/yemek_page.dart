@@ -52,6 +52,7 @@ static Future _headers() async {
     if (cevap.statusCode != 200) {
       throw Exception('Kaydedilemedi: ${cevap.statusCode}');
     }
+    AuthService.tarifGuncelleme.value++;
     return jsonDecode(cevap.body)['isFavorited'] as bool;
   }
   static Future<Set<int>> FavorileriGetir() async {
