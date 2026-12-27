@@ -206,6 +206,8 @@ late Future<List<Recipe>> futureTarifler;
 final random = Random();
 int? sayi1;
   int? sayi2;
+  int? sayi3;
+  int? sayi4;
 @override
 void initState() {
   super.initState();
@@ -266,10 +268,18 @@ Widget _yemekKarti(Recipe yemek) {
 void rastgeleSec(int uzunluk) {
     sayi1 = random.nextInt(uzunluk);
     sayi2 = random.nextInt(uzunluk);
+    sayi3 = random.nextInt(uzunluk);
+    sayi4 = random.nextInt(uzunluk);
 
-    if (uzunluk >= 2) {
+    if (uzunluk >= 4) {
       while (sayi2 == sayi1) {
         sayi2 = random.nextInt(uzunluk);
+      }
+      while (sayi3 == sayi1 || sayi3==sayi2) {
+        sayi3 = random.nextInt(uzunluk);
+      }
+      while (sayi4 == sayi1 || sayi4==sayi2 ||sayi4==sayi3) {
+        sayi4 = random.nextInt(uzunluk);
       }
     }
 }
@@ -301,12 +311,14 @@ final random = Random();
           final tarifler = snapshot.data!;
           
 
-if (sayi1 == null || sayi2 == null) {
+if (sayi1 == null || sayi2 == null || sayi3==null ||sayi4==null) {
   rastgeleSec(tarifler.length);
 }
 
 var yemek1 = tarifler[sayi1!];
 var yemek2 = tarifler[sayi2!];
+var yemek3 = tarifler[sayi3!];
+var yemek4 = tarifler[sayi4!];
 
 
           return Center(
@@ -336,9 +348,9 @@ var yemek2 = tarifler[sayi2!];
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _yemekKarti(yemek1),
+            _yemekKarti(yemek3),
             const SizedBox(width: 12),
-            _yemekKarti(yemek2),
+            _yemekKarti(yemek4),
           ],
         ),
       ],
