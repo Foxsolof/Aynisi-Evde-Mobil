@@ -13,7 +13,7 @@ class ApiServisi {
   }
 
   static Future<String?> tariflereEkle(String recipeName, String recipeVideoUrl,
-      String recipetex, List<Ingredient> malzemeler) async {
+      String recipetex, List<Ingredient> malzemeler,List<int> kategoriIdler) async {
     if (!await AuthService.isLoggedIn()) {
       return 'Tarif eklemek için önce Hesap sekmesinden giriş yapın.';
     }
@@ -23,6 +23,7 @@ class ApiServisi {
         recipeName: recipeName,
         recipeText: recipetex,
         ingredients: malzemeler,
+        
       );
 
       final response = await http.post(
@@ -31,6 +32,7 @@ class ApiServisi {
         body: jsonEncode({
           ...recipeData.toJson(),
           'recipe_video': recipeVideoUrl,
+          'category_ids': kategoriIdler,
         }),
       );
 
@@ -45,6 +47,12 @@ class ApiServisi {
     } catch (e) {
       return 'Bağlantı hatası: $e';
     }
+  }
+  static Future<List> tumKategorileriGetir() async {
+    final cevap = await http.get(Uri.parse('${AuthService.baseUrl}/api/Recipes/categories'));
+    if (cevap.statusCode != 200) return [];
+    final List<dynamic> jsonListesi = jsonDecode(cevap.body);
+    return jsonListesi.cast();
   }
 }
 
@@ -73,6 +81,8 @@ class _YemekEklePageState extends State<YemekEklePage> {
     miktarCtrl.dispose();
     super.dispose();
   }
+List tumKategoriler = [];
+List<int> secilenKategoriIdler = [];
 
   @override
   void initState() {
@@ -80,6 +90,9 @@ class _YemekEklePageState extends State<YemekEklePage> {
     ApiServisi.tumMalzemeleriGetir().then((liste) {
       if (mounted) setState(() => tumMalzemeler = liste);
     });
+    ApiServisi.tumKategorileriGetir().then((liste) {
+    if (mounted) setState(() => tumKategoriler = liste);
+  });
   }
 
   void _ekle() {
@@ -238,6 +251,39 @@ class _YemekEklePageState extends State<YemekEklePage> {
                   ),
                 ),
                 const SizedBox(height: 15),
+                  const Text(
+                    "Kategoriler:",
+                    style: TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  if (tumKategoriler.isEmpty)
+                    const Text("Kategori bulunamadı.")
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: tumKategoriler.map((kat) {
+                        final int katId = kat['category_id'] as int;
+                        final String katAdi = kat['category_name'].toString();
+                        final bool secili = secilenKategoriIdler.contains(katId);
+
+                        return FilterChip(
+                          label: Text(katAdi),
+                          selected: secili,
+                          selectedColor: Colors.green.shade200,
+                          onSelected: (bool value) {
+                            setState(() {
+                              if (value) {
+                                secilenKategoriIdler.add(katId);
+                              } else {
+                                secilenKategoriIdler.remove(katId);
+                              }
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                const SizedBox(height: 15),
                 TextButton(
                   onPressed: () async {
                     final hata = await ApiServisi.tariflereEkle(
@@ -245,6 +291,7 @@ class _YemekEklePageState extends State<YemekEklePage> {
                       recipevideo_control.text,
                       reciperecp_control.text,
                       secilenMalzemeler,
+                      secilenKategoriIdler,
                     );
                     if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -255,6 +302,7 @@ class _YemekEklePageState extends State<YemekEklePage> {
                       recipevideo_control.clear();
                       reciperecp_control.clear();
                       setState(() => secilenMalzemeler.clear());
+                      secilenKategoriIdler.clear();
                     }
                   },
                   child: const Text(
