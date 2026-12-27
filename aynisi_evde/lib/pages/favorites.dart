@@ -132,7 +132,16 @@ final Set<String> _secilenMalzemeler = {};
   @override
   void initState() {
     super.initState();
+    AuthService.girisDurumu.addListener(_girisDegisti);
     _verileriYenile();
+  }
+
+void _girisDegisti() { 
+    if (mounted) {
+      setState(() {
+        _verileriYenile();
+      });
+    }
   }
 
   void _verileriYenile() {
@@ -146,6 +155,7 @@ final Set<String> _secilenMalzemeler = {};
 
   @override
   void dispose() {
+    AuthService.girisDurumu.removeListener(_girisDegisti);
     miktarCtrl.dispose();
     super.dispose();
   }

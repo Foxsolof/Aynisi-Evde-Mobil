@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 
 
 class AuthService {
+  
+  static final ValueNotifier<bool> girisDurumu = ValueNotifier<bool>(false);
   // API adres bulma: android için biraz farklı olması lazım yoksa sıkıntı oluyor
   static String get baseUrl {
     if (kIsWeb) return 'https://localhost:7100';
@@ -52,6 +54,13 @@ class AuthService {
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       await _storage.write(key: 'jwt', value: data['token'] as String);
       await _storage.write(key: 'username', value: data['name'] as String);
+      if (data['level'] != null) {
+        await _storage.write(
+          key: 'privilege_level',
+          value: data['level'].toString(),
+        );
+      }
+      girisDurumu.value = true;
       return null;
     }
     try {
@@ -61,8 +70,16 @@ class AuthService {
     return 'Bir hata oluştu (${res.statusCode})';
   }
 
+  static Future<bool> isAdmin() async {
+  final level = await _storage.read(key: 'privilege_level');
+  return level?.toLowerCase() == 'admin';
+}
+
   // Oturum bilgileri
-  static Future<void> logout() => _storage.deleteAll();
+  static Future<void> logout() async {
+    await _storage.deleteAll();
+    girisDurumu.value = false; 
+  }
   static Future<String?> getToken() => _storage.read(key: 'jwt');
   static Future<String?> getUsername() => _storage.read(key: 'username');
   static Future<bool> isLoggedIn() async => (await getToken()) != null;

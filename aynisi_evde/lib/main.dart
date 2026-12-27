@@ -11,6 +11,8 @@ import 'pages/hesap_page.dart';
 import 'pages/dolabim_page.dart';
 import 'pages/recipe.dart';
 import 'pages/favorites.dart';
+import 'pages/approval_page.dart';
+import 'auth_service.dart';
 
 // Geliştirme için: kendi imzalı (localhost) HTTPS sertifikasını kabul eder.
 class DevHttpOverrides extends HttpOverrides {
@@ -47,6 +49,34 @@ class AnaSayfa extends StatefulWidget {
 class _AnaSayfaState extends State<AnaSayfa> {
   String? secilenArananYemekAdi;
   int seciliSekme = 0;
+bool adminMi = false;
+
+@override
+void initState() {
+  super.initState();
+  AuthService.girisDurumu.addListener(_adminKontrolEt);
+    _adminKontrolEt();
+  
+}
+
+@override
+  void dispose() {
+    AuthService.girisDurumu.removeListener(_adminKontrolEt);
+    super.dispose();
+  }
+
+  Future<void> _adminKontrolEt() async {
+    final girisli = await AuthService.isLoggedIn();
+    final admin = girisli && await AuthService.isAdmin();
+    if (!mounted) return;
+    setState(() {
+      adminMi = admin;
+      // Eğer adminlikten çıkıldıysa ve kullanıcı Onay sekmesindeyse (index 7) Ana Sayfa'ya dön
+      if (!adminMi && seciliSekme >= 7) {
+        seciliSekme = 0;
+      }
+    });
+  }
 
   // Sekmelerin içerikleri. Sıra, alttaki menü butonlarının sırasıyla aynı olmalı.
   @override
@@ -74,7 +104,8 @@ class _AnaSayfaState extends State<AnaSayfa> {
         },),
         HesapPage(),
         DolabimPage(),
-        FavoriPage(), // YENİ: eski SizedBox.shrink() yerine
+        FavoriPage(),
+        if(adminMi)ApprovalPage(), // YENİ: eski SizedBox.shrink() yerine
       ],
     ),
 
@@ -82,43 +113,50 @@ class _AnaSayfaState extends State<AnaSayfa> {
     bottomNavigationBar: NavigationBar(
       selectedIndex: seciliSekme,
       onDestinationSelected: (i) => setState(() => seciliSekme = i),
-      destinations: const [
-        NavigationDestination(
+      destinations:  [
+        const NavigationDestination(
           icon: Icon(Icons.home_outlined),
           selectedIcon: Icon(Icons.home),
           label: 'Ana Sayfa',
         ),
-        NavigationDestination(
+        const NavigationDestination(
           icon: Icon(Icons.restaurant_menu_outlined),
           selectedIcon: Icon(Icons.restaurant_menu),
           label: 'Yemek',
         ),
-         NavigationDestination(
+         const NavigationDestination(
           icon: Icon(Icons.hdr_plus),
           selectedIcon: Icon(Icons.hdr_plus),
           label: 'tarif ekle',
         ),
-         NavigationDestination(
+         const NavigationDestination(
           icon: Icon(Icons.search),
           selectedIcon: Icon(Icons.search),
           label: 'Ara',
         ),
         // YENİ: eski boş saat ikonu yerine Hesap sekmesi
-        NavigationDestination(
+         const NavigationDestination(
           icon: Icon(Icons.person_outline),
           selectedIcon: Icon(Icons.person),
           label: 'Hesap',
         ),
-        NavigationDestination(
+        const NavigationDestination(
           icon: Icon(Icons.person_outline),
           selectedIcon: Icon(Icons.person),
           label: 'MalzemeEkle',
         ),
-        NavigationDestination(
+        const NavigationDestination(
           icon: Icon(Icons.person_outline),
           selectedIcon: Icon(Icons.person),
           label: 'Favori',
         ),
+        if(adminMi)
+        const NavigationDestination(
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
+          label: 'Onay',
+        ),
+        
       ],
     ),
   );
@@ -164,6 +202,7 @@ const Anasayfa_content({super.key});
 class _Anasayfa_content extends State<Anasayfa_content> {
  
 late Future<List<Recipe>> futureTarifler;
+
 final random = Random();
 int? sayi1;
   int? sayi2;
@@ -172,6 +211,9 @@ void initState() {
   super.initState();
   futureTarifler = ApiServisi.tarifleriGetir();
 }
+
+
+  
 
 String fotourl(String url) {
   if (!url.contains("/embed/")) {

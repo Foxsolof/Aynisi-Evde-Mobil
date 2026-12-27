@@ -88,7 +88,15 @@ class _DolabimPageState extends State<DolabimPage> {
   @override
   void initState() {
     super.initState();
+    AuthService.girisDurumu.addListener(_girisDegisti);
     _verileriYenile();
+  }
+  void _girisDegisti() { 
+    if (mounted) {
+      setState(() {
+        _verileriYenile();
+      });
+    }
   }
 
   void _verileriYenile() {
@@ -99,6 +107,7 @@ class _DolabimPageState extends State<DolabimPage> {
 
   @override
   void dispose() {
+    AuthService.girisDurumu.removeListener(_girisDegisti);
     miktarCtrl.dispose();
     super.dispose();
   }
