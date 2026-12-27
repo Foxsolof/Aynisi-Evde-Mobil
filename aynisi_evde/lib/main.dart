@@ -228,6 +228,41 @@ String fotourl(String url) {
   }
 }
 
+
+Widget _yemekKarti(Recipe yemek) {
+  return Expanded(
+    child: Column(
+      children: [
+        Text(
+          yemek.recipeName,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 16,
+            color: Colors.deepPurpleAccent,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: SizedBox(
+            height: 140, // Yükseklik sınırı (istersen 120-160 arası ayarlayabilirsin)
+            child: Image.network(
+              fotourl(yemek.recipe_video),
+              fit: BoxFit.contain, // Kırpma yapmadan tamamını sığdırır
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+      ],
+    ),
+  );
+}
+
+
+
 void rastgeleSec(int uzunluk) {
     sayi1 = random.nextInt(uzunluk);
     sayi2 = random.nextInt(uzunluk);
@@ -283,61 +318,31 @@ var yemek2 = tarifler[sayi2!];
             const SizedBox(height: 48),
             Text("Günün Önerisi", style: const TextStyle(fontSize: 32, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
-                  Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 12),
-  child: Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: Column(
+  ConstrainedBox(
+  constraints: const BoxConstraints(maxWidth: 600), 
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    child: Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              yemek1.recipeName,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 18,
-                color: Colors.deepPurpleAccent,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Image.network(
-              fotourl(yemek1.recipe_video),
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
-            const SizedBox(height: 10),
+            _yemekKarti(yemek1),
+            const SizedBox(width: 12),
+            _yemekKarti(yemek2),
           ],
         ),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              yemek2.recipeName,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 18,
-                color: Colors.deepPurpleAccent,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Image.network(
-              fotourl(yemek2.recipe_video),
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
-            const SizedBox(height: 10),
+            _yemekKarti(yemek1),
+            const SizedBox(width: 12),
+            _yemekKarti(yemek2),
           ],
         ),
-      ),
-    ],
+      ],
+    ),
   ),
 ),
                 Row(mainAxisAlignment: MainAxisAlignment.center,children: [
