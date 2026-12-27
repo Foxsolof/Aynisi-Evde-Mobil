@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../tema.dart';
 import 'package:http/http.dart' as http;
 import '../auth_service.dart';
 import 'hesap_page.dart';
@@ -198,7 +199,6 @@ void _girisDegisti() {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Favori Tariflerim'),
-        backgroundColor: Colors.green.shade400,
       ),
       body: FutureBuilder<bool>(
         future: futureGirisKontrol,
@@ -212,7 +212,7 @@ void _girisDegisti() {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.lock, size: 64, color: Colors.deepPurpleAccent),
+                  const Icon(Icons.lock, size: 64, color: Renkler.ana),
                   const SizedBox(height: 12),
                   const Text(
                     'Favori tariflerinizi görmek için giriş yapmalısınız.',
@@ -278,7 +278,6 @@ void _girisDegisti() {
                             onSubmitted: (_) => setState(() {}),
                             decoration: const InputDecoration(
                               hintText: 'Favorilerde ara...',
-                              border: OutlineInputBorder(),
                               isDense: true,
                             ),
                           ),
@@ -287,7 +286,7 @@ void _girisDegisti() {
                           onPressed: () => setState(() {}),
                           child: const Text(
                             "Ara",
-                            style: TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                            style: TextStyle(fontSize: 18, color: Renkler.ana, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ],
@@ -300,7 +299,6 @@ void _girisDegisti() {
                       controller: malzemearama,
                       decoration: const InputDecoration(
                         hintText: 'Malzeme ara ve seç...',
-                        border: OutlineInputBorder(),
                         isDense: true,
                       ),
                       onChanged: (_) => setState(() {}),
@@ -324,7 +322,7 @@ void _girisDegisti() {
                             title: Text(malzeme),
                             trailing: Icon(
                               zatenSeciliMi ? Icons.check_box : Icons.add_box_outlined,
-                              color: zatenSeciliMi ? Colors.green : Colors.grey,
+                              color: zatenSeciliMi ? Renkler.ana : Colors.grey,
                             ),
                             onTap: () {
                               setState(() {
@@ -360,7 +358,7 @@ void _girisDegisti() {
                                   elevation: 3,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                   child: ListTile(
-                                    leading: const Icon(Icons.star, color: Colors.yellow),
+                                    leading: const Icon(Icons.star, color: Colors.amber),
                                     title: Text(
                                       yemek.recipeName,
                                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),

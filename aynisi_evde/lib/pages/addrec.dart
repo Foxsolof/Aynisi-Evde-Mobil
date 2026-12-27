@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../tema.dart';
 import 'package:http/http.dart' as http;
 import '../auth_service.dart';
 import 'recipe.dart';
@@ -121,8 +122,7 @@ List<int> secilenKategoriIdler = [];
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Yemekler Sayfası (API)'),
-        backgroundColor: Colors.green.shade400,
+        title: const Text('Tarif Ekle'),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -131,9 +131,9 @@ List<int> secilenKategoriIdler = [];
             width: 400,
             padding: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
-              color: Colors.grey.shade200,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.deepPurpleAccent, width: 1),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Renkler.cizgi),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -142,26 +142,25 @@ List<int> secilenKategoriIdler = [];
                   alignment: Alignment.centerRight,
                   child: Text(
                     "Tarif Giren Kisi",
-                    style: TextStyle(fontSize: 15, color: Colors.deepPurpleAccent),
+                    style: TextStyle(fontSize: 15, color: Renkler.yazi),
                   ),
                 ),
                 const Text(
                   "Yemek Adı:",
-                  style: TextStyle(fontSize: 22, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 22, color: Renkler.yazi, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: recipename_control,
                   maxLines: null,
                   decoration: const InputDecoration(
-                    hintText: 'Yemek Adini girin',
-                    border: OutlineInputBorder(),
+                    hintText: 'Yemek adını girin',
                   ),
                 ),
                 const SizedBox(height: 15),
                 const Text(
                   "Yemek Video:",
-                  style: TextStyle(fontSize: 22, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 22, color: Renkler.yazi, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 TextField(
@@ -169,13 +168,12 @@ List<int> secilenKategoriIdler = [];
                   maxLines: null,
                   decoration: const InputDecoration(
                     hintText: 'Yemek video linkini girin',
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 20),
                 const Text(
                   "Malzeme Ekle / Güncelle",
-                  style: TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 18, color: Renkler.yazi, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<int>(
@@ -199,7 +197,6 @@ List<int> secilenKategoriIdler = [];
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
                           hintText: 'Miktar girin',
-                          border: OutlineInputBorder(),
                         ),
                       ),
                     ),
@@ -208,7 +205,7 @@ List<int> secilenKategoriIdler = [];
                       onPressed: _ekle,
                       child: const Text(
                         "Ekle",
-                        style: TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                        style: TextStyle(fontSize: 18, color: Renkler.ana, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -216,7 +213,7 @@ List<int> secilenKategoriIdler = [];
                 const SizedBox(height: 15),
                 const Text(
                   "Eklenen Malzemeler:",
-                  style: TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 18, color: Renkler.yazi, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 5),
                 if (secilenMalzemeler.isEmpty)
@@ -228,7 +225,7 @@ List<int> secilenKategoriIdler = [];
                       children: [
                         Text(
                           "\u{1F962} ${secilenMalzemeler[i].amount} ${secilenMalzemeler[i].unit} ${secilenMalzemeler[i].name}",
-                          style: const TextStyle(fontSize: 16, color: Colors.deepPurpleAccent),
+                          style: const TextStyle(fontSize: 16, color: Renkler.yazi),
                         ),
                         IconButton(
                           icon: const Icon(Icons.delete, color: Colors.red),
@@ -238,8 +235,8 @@ List<int> secilenKategoriIdler = [];
                     ),
                 const SizedBox(height: 15),
                 const Text(
-                  "Yemegin Yapilisi:",
-                  style: TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                  "Yemeğin Yapılışı:",
+                  style: TextStyle(fontSize: 18, color: Renkler.yazi, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 5),
                 TextField(
@@ -248,13 +245,12 @@ List<int> secilenKategoriIdler = [];
                   maxLines: null,
                   decoration: const InputDecoration(
                     hintText: 'Yemek tarifini giriniz',
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 15),
                   const Text(
                     "Kategoriler:",
-                    style: TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 18, color: Renkler.yazi, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   if (tumKategoriler.isEmpty)
@@ -271,7 +267,6 @@ List<int> secilenKategoriIdler = [];
                         return FilterChip(
                           label: Text(katAdi),
                           selected: secili,
-                          selectedColor: Colors.green.shade200,
                           onSelected: (bool value) {
                             setState(() {
                               if (value) {
@@ -285,7 +280,7 @@ List<int> secilenKategoriIdler = [];
                       }).toList(),
                     ),
                 const SizedBox(height: 15),
-                TextButton(
+                FilledButton(
                   onPressed: () async {
                     final hata = await ApiServisi.tariflereEkle(
                       recipename_control.text,
@@ -307,8 +302,7 @@ List<int> secilenKategoriIdler = [];
                     }
                   },
                   child: const Text(
-                    "TarifEkle",
-                    style: TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold),
+                    "Tarif Ekle",
                   ),
                 ),
               ],

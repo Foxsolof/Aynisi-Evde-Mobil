@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../tema.dart';
 import 'package:http/http.dart' as http;
 import 'recipe.dart'; 
 import '../auth_service.dart';
@@ -193,8 +194,7 @@ Future<void> _Update(int recipe_id) async {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Yemekler Sayfası (API)'),
-        backgroundColor: Colors.green.shade400,
+        title: const Text('Tarif'),
       ),
       
       body: FutureBuilder<List<Recipe>>(
@@ -233,7 +233,7 @@ Future<void> _Update(int recipe_id) async {
                 children: [
                   Row(mainAxisAlignment: MainAxisAlignment.center,children: [
 
-SizedBox(width: 150,child: 
+SizedBox(width: 220,child: 
                   TextField(controller: arama,
                   maxLines: null,
                   onSubmitted: (value) {
@@ -241,35 +241,45 @@ SizedBox(width: 150,child:
                       
                     });
                   },
-      decoration: InputDecoration.collapsed(
-        hintText: 'Yemek Adini girin',
-        border: OutlineInputBorder(),
+      decoration: InputDecoration(
+        isDense: true,
+        prefixIcon: const Icon(Icons.search),
+        hintText: 'Yemek adını girin',
       ),
     ),), 
     TextButton(onPressed:(){ setState(() {
       
-    });}, child: Text("Ara", style: const TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold))),
+    });}, child: Text("Ara", style: const TextStyle(fontSize: 18, color: Renkler.ana, fontWeight: FontWeight.bold))),
    
 
                   ],),
-                                 Text(yemek.recipeName, style: const TextStyle(fontSize: 22, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
+                                 Text(yemek.recipeName, style: const TextStyle(fontSize: 22, color: Renkler.yazi, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
-                  Image.network(fotourl(yemek.recipe_video), width: 200),
+                  SizedBox(
+                    width: 400,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: Image.network(fotourl(yemek.recipe_video), fit: BoxFit.cover),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   Container(
                     width: 400,
                     padding: const EdgeInsets.all(16.0),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.deepPurpleAccent, width: 1),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Renkler.cizgi),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Align(
                           alignment: Alignment.centerRight,
-                          child: Text("Ali Efe SONMEZ", style: TextStyle(fontSize: 15, color: Colors.deepPurpleAccent)),
+                          child: Text("Ali Efe SONMEZ", style: TextStyle(fontSize: 15, color: Renkler.yazi)),
                         ),
                          Align(
                           alignment: Alignment.centerRight,
@@ -281,16 +291,16 @@ SizedBox(width: 150,child:
     ),
   )
                         ),
-                        Text("${yemek.recipeName} icin gerekli malzemeler:", style: const TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
+                        Text("${yemek.recipeName} için gerekli malzemeler:", style: const TextStyle(fontSize: 18, color: Renkler.yazi, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 5),
                         Align(
                           alignment: Alignment.centerLeft,
-                          child: Text(malzemeleriFormatla(yemek.ingredients), style: const TextStyle(fontSize: 16, color: Colors.deepPurpleAccent)),
+                          child: Text(malzemeleriFormatla(yemek.ingredients), style: const TextStyle(fontSize: 16, color: Renkler.yazi)),
                         ),
                         const SizedBox(height: 10),
-                        Text("${yemek.recipeName} Yapilisi:", style: const TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
+                        Text("${yemek.recipeName} Yapılışı:", style: const TextStyle(fontSize: 18, color: Renkler.yazi, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 5),
-                        Text(satirla(yemek.recipeText), style: const TextStyle(fontSize: 16, color: Colors.deepPurpleAccent)),
+                        Text(satirla(yemek.recipeText), style: const TextStyle(fontSize: 16, color: Renkler.yazi)),
                       ],
                     ),
                   ),

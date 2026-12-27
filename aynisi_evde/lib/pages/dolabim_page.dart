@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../tema.dart';
 import 'package:http/http.dart' as http;
 import '../auth_service.dart';
 import 'hesap_page.dart';
@@ -141,7 +142,6 @@ class _DolabimPageState extends State<DolabimPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Evdeki Malzemelerim'),
-        backgroundColor: Colors.green.shade400,
       ),
       body: FutureBuilder<bool>(
         future: futureGirisKontrol,
@@ -155,7 +155,7 @@ class _DolabimPageState extends State<DolabimPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.lock, size: 64, color: Colors.deepPurpleAccent),
+                  const Icon(Icons.lock, size: 64, color: Renkler.ana),
                   const SizedBox(height: 12),
                   const Text(
                     'Evdeki malzemeleri görmek için giriş yapmalısınız.',
@@ -204,9 +204,9 @@ class _DolabimPageState extends State<DolabimPage> {
                         width: 400,
                         padding: const EdgeInsets.all(16.0),
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.deepPurpleAccent, width: 1),
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Renkler.cizgi),
                         ),
                         child: Column(
                           children: [
@@ -214,7 +214,7 @@ class _DolabimPageState extends State<DolabimPage> {
                               "Malzeme Ekle / Güncelle",
                               style: TextStyle(
                                 fontSize: 18,
-                                color: Colors.deepPurpleAccent,
+                                color: Renkler.yazi,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -240,7 +240,6 @@ class _DolabimPageState extends State<DolabimPage> {
                                     keyboardType: TextInputType.number,
                                     decoration: const InputDecoration(
                                       hintText: 'Miktar girin',
-                                      border: OutlineInputBorder(),
                                     ),
                                   ),
                                 ),
@@ -251,7 +250,7 @@ class _DolabimPageState extends State<DolabimPage> {
                                     "Kaydet",
                                     style: TextStyle(
                                       fontSize: 18,
-                                      color: Colors.deepPurpleAccent,
+                                      color: Renkler.ana,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -266,9 +265,9 @@ class _DolabimPageState extends State<DolabimPage> {
                         width: 400,
                         padding: const EdgeInsets.all(16.0),
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.deepPurpleAccent, width: 1),
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Renkler.cizgi),
                         ),
                         child: Column(
                           children: [
@@ -276,7 +275,7 @@ class _DolabimPageState extends State<DolabimPage> {
                               "Dolabımdaki Malzemeler:",
                               style: TextStyle(
                                 fontSize: 18,
-                                color: Colors.deepPurpleAccent,
+                                color: Renkler.yazi,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -292,7 +291,7 @@ class _DolabimPageState extends State<DolabimPage> {
                                       "\u{1F962} ${item['amount']} ${item['unit']} ${item['name']}",
                                       style: const TextStyle(
                                         fontSize: 16,
-                                        color: Colors.deepPurpleAccent,
+                                        color: Renkler.yazi,
                                       ),
                                     ),
                                     IconButton(

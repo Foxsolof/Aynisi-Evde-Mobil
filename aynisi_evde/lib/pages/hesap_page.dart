@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../tema.dart';
 import '../auth_service.dart';
 
 // Hesap sekmesi: giriş yapılmamışsa giriş/kayıt formu, yapılmışsa karşılama gösterir.
@@ -78,7 +79,6 @@ class _HesapPageState extends State<HesapPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Hesap'),
-        backgroundColor: Colors.green.shade400,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -97,7 +97,7 @@ class _HesapPageState extends State<HesapPage> {
   // Giriş yapılmışsa görünen kısım
   Widget _loggedInView() => Column(
         children: [
-          const Icon(Icons.account_circle, size: 80, color: Colors.green),
+          const Icon(Icons.account_circle, size: 80, color: Renkler.ana),
           const SizedBox(height: 12),
           Text('Merhaba, $_username',
               style:
@@ -118,7 +118,7 @@ class _HesapPageState extends State<HesapPage> {
             TextField(
               controller: _userCtrl,
               decoration: const InputDecoration(
-                  labelText: 'Kullanıcı adı', border: OutlineInputBorder()),
+                  labelText: 'Kullanıcı adı'),
             ),
             const SizedBox(height: 12),
           ],
@@ -126,14 +126,14 @@ class _HesapPageState extends State<HesapPage> {
             controller: _emailCtrl,
             keyboardType: TextInputType.emailAddress,
             decoration: const InputDecoration(
-                labelText: 'E-posta', border: OutlineInputBorder()),
+                labelText: 'E-posta'),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _passCtrl,
             obscureText: true, // şifreyi gizle
             decoration: const InputDecoration(
-                labelText: 'Şifre', border: OutlineInputBorder()),
+                labelText: 'Şifre'),
           ),
           if (_error != null)
             Padding(

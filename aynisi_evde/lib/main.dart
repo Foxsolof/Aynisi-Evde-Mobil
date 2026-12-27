@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'tema.dart';
 import 'package:http/http.dart' as http;
 import 'pages/yemek_page.dart';
 import 'pages/homesearchpage.dart';
@@ -31,11 +32,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'AynısıEvde',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(240, 236, 6, 6),
-          ),
-        ),
+        theme: uygulamaTemasi,
         home: const AnaSayfa(),
       );
 }
@@ -113,7 +110,9 @@ void initState() {
     bottomNavigationBar: NavigationBar(
       selectedIndex: seciliSekme,
       onDestinationSelected: (i) => setState(() => seciliSekme = i),
-      destinations:  [
+      labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+      backgroundColor: Colors.white,
+      destinations: [
         const NavigationDestination(
           icon: Icon(Icons.home_outlined),
           selectedIcon: Icon(Icons.home),
@@ -124,48 +123,41 @@ void initState() {
           selectedIcon: Icon(Icons.restaurant_menu),
           label: 'Yemek',
         ),
-         const NavigationDestination(
-          icon: Icon(Icons.hdr_plus),
-          selectedIcon: Icon(Icons.hdr_plus),
-          label: 'tarif ekle',
+        const NavigationDestination(
+          icon: Icon(Icons.add_circle_outline),
+          selectedIcon: Icon(Icons.add_circle),
+          label: 'Ekle',
         ),
-         const NavigationDestination(
+        const NavigationDestination(
           icon: Icon(Icons.search),
           selectedIcon: Icon(Icons.search),
           label: 'Ara',
         ),
-        // YENİ: eski boş saat ikonu yerine Hesap sekmesi
-         const NavigationDestination(
+        const NavigationDestination(
           icon: Icon(Icons.person_outline),
           selectedIcon: Icon(Icons.person),
           label: 'Hesap',
         ),
         const NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          selectedIcon: Icon(Icons.person),
-          label: 'MalzemeEkle',
+          icon: Icon(Icons.kitchen_outlined),
+          selectedIcon: Icon(Icons.kitchen),
+          label: 'Dolabım',
         ),
         const NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          selectedIcon: Icon(Icons.person),
+          icon: Icon(Icons.star_border),
+          selectedIcon: Icon(Icons.star),
           label: 'Favori',
         ),
-        if(adminMi)
+        if (adminMi)
         const NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          selectedIcon: Icon(Icons.person),
+          icon: Icon(Icons.verified_outlined),
+          selectedIcon: Icon(Icons.verified),
           label: 'Onay',
         ),
-        
       ],
     ),
   );
 }
-
-
-
-
-
 
 class ApiServisi {
   //static const _adres = 'https://10.0.2.2:7100/api/Recipes'; //  'https://localhost:7100/api/Recipes';
@@ -233,32 +225,37 @@ String fotourl(String url) {
 
 Widget _yemekKarti(Recipe yemek) {
   return Expanded(
-    child: Column(
-      children: [
-        Text(
-          yemek.recipeName,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 16,
-            color: Colors.deepPurpleAccent,
-            fontWeight: FontWeight.bold,
+    child: Card(
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Image.network(fotourl(yemek.recipe_video), fit: BoxFit.cover),
           ),
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: SizedBox(
-            height: 140, // Yükseklik sınırı (istersen 120-160 arası ayarlayabilirsin)
-            child: Image.network(
-              fotourl(yemek.recipe_video),
-              fit: BoxFit.contain, // Kırpma yapmadan tamamını sığdırır
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: SizedBox(
+              height: 40,
+              child: Center(
+                child: Text(
+                  yemek.recipeName,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Renkler.yazi,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 10),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -288,8 +285,7 @@ void rastgeleSec(int uzunluk) {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Yemekler Sayfası (API)'),
-        backgroundColor: Colors.green.shade400,
+        title: const Text('AynısıEvde'),
       ),
       
       body: FutureBuilder<List<Recipe>>(
@@ -326,9 +322,7 @@ var yemek4 = tarifler[sayi4!];
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("AnaSayfa", style: const TextStyle(fontSize: 32, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 48),
-            Text("Günün Önerisi", style: const TextStyle(fontSize: 32, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold)),
+                              Text("Günün Önerisi", style: const TextStyle(fontSize: 24, color: Renkler.yazi, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
   ConstrainedBox(
   constraints: const BoxConstraints(maxWidth: 600), 
@@ -363,7 +357,7 @@ var yemek4 = tarifler[sayi4!];
     TextButton(onPressed:(){ setState(() {
       rastgeleSec(tarifler.length);
       
-    });}, child: Text("Yenile", style: const TextStyle(fontSize: 18, color: Colors.deepPurpleAccent, fontWeight: FontWeight.bold))),
+    });}, child: Text("Yenile", style: const TextStyle(fontSize: 18, color: Renkler.ana, fontWeight: FontWeight.bold))),
    
 
                   ],)

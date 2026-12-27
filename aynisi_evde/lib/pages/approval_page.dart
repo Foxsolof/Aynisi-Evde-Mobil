@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../tema.dart';
 import 'package:http/http.dart' as http;
 import '../auth_service.dart';
 
@@ -162,7 +163,6 @@ class _ApprovalPageState extends State<ApprovalPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tarif Onay Paneli'),
-        backgroundColor: Colors.green.shade400,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -266,7 +266,7 @@ class _ApprovalPageState extends State<ApprovalPage> {
                                                   style: const TextStyle(
                                                     fontSize: 18,
                                                     fontWeight: FontWeight.bold,
-                                                    color: Colors.deepPurpleAccent,
+                                                    color: Renkler.ana,
                                                   ),
                                                 ),
                                               ),
